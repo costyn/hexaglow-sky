@@ -69,7 +69,7 @@ export class KeystoneEditor {
     this.svg.appendChild(this.poly);
     for (let i = 0; i < 4; i++) {
       const c = document.createElementNS(NS, 'circle');
-      c.setAttribute('r', '16');
+      c.setAttribute('r', matchMedia('(pointer: coarse)').matches ? '26' : '16'); // finger-sized on touch screens
       c.setAttribute('stroke-width', '3');
       c.style.cursor = 'grab';
       c.addEventListener('pointerdown', (e) => {

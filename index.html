@@ -2,17 +2,39 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Hexaglow Sky</title>
+    <meta name="theme-color" content="#000000" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Hexaglow" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
     <style>
-      html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+      html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
       canvas { display: block; width: 100vw; height: 100vh; }
       body.idle { cursor: none; }
       #hud {
         position: fixed; left: 16px; bottom: 14px; font: 13px/1.4 ui-monospace, Menlo, monospace;
-        color: #9ab; opacity: 0; transition: opacity .6s; pointer-events: none; white-space: pre;
-        text-shadow: 0 0 4px #000;
+        color: #9ab; opacity: 0; transition: opacity .6s; pointer-events: none; white-space: pre-wrap;
+        max-width: calc(100vw - 32px); text-shadow: 0 0 4px #000; z-index: 5;
       }
+      body.ui #hud { bottom: auto; top: max(14px, env(safe-area-inset-top)); }
+      /* touch controls: tap the screen to show them */
+      .bar {
+        position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+        display: none; flex-wrap: wrap; justify-content: center; gap: 6px; width: min(96vw, 760px);
+        padding: 8px; border-radius: 12px; background: #050a12d9; border: 1px solid #234; z-index: 10;
+      }
+      body.ui #bar, #kbar.show { display: flex; }
+      #kbar { top: max(12px, env(safe-area-inset-top)); bottom: auto; width: auto; }
+      .bar button {
+        flex: 1 0 64px; min-height: 40px; padding: 4px 6px; white-space: nowrap; border-radius: 8px; border: 1px solid #345;
+        background: #0b1624; color: #cde; font: 13px/1.1 ui-monospace, Menlo, monospace;
+      }
+      .bar button:active { background: #1a3350; }
       #hud.show { opacity: .85; }
       #help {
         position: fixed; inset: 0; display: none; place-items: center; background: #000c;
@@ -37,9 +59,24 @@ B             blackout (fade)   F     fullscreen
 K             keystone / corner-pin calibration
 X / Y         mirror horizontal / vertical (ceiling mount)
 L             bloom on/off      , / .  bloom −/+ 10%
-W             set WLED IP (palette sync)
+W             set WLED IP (palette sync)  Q  quality
+tap / click   touch controls
 H / ?         this help
 </pre></div>
+    <div id="bar" class="bar">
+      <button data-k="ArrowLeft">◀ scene</button><button data-k="ArrowRight">scene ▶</button>
+      <button data-k="p">palette</button><button data-k="a">auto</button>
+      <button data-k="ArrowDown">speed −</button><button data-k="ArrowUp">speed +</button>
+      <button data-k="-">bright −</button><button data-k="+">bright +</button>
+      <button data-k=",">bloom −</button><button data-k=".">bloom +</button>
+      <button data-k="x">mirror X</button><button data-k="y">mirror Y</button>
+      <button data-k="k">keystone</button><button data-k="q">quality</button>
+      <button data-k="b">blackout</button><button data-k="f">fullscreen</button>
+    </div>
+    <div id="kbar" class="bar">
+      <button data-k="-">size −</button><button data-k="+">size +</button>
+      <button data-k="r">reset</button><button data-k="k">done</button>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

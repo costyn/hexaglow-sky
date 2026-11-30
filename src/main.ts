@@ -217,12 +217,13 @@ window.addEventListener('mousemove', () => {
 // ---------- controls ----------
 let blackout = false, master = 1;
 const keystone = new KeystoneEditor(settings.quad, save);
-const KEYSTONE_HELP = 'KEYSTONE  drag the 4 corners until squares look square & the circle round on the ceiling\n'
-  + 'Tab: next corner · arrows: nudge (Shift = more) · +/−: pattern size · R: reset · K/Esc/Enter: done';
-function keystoneKeys(e: KeyboardEvent): boolean {
-  const k = e.key, step = e.shiftKey ? 0.01 : 0.002;
+const KEYSTONE_HELP = 'KEYSTONE  drag the 4 corners until squares look square & the circle round on the ceiling'
+  + (matchMedia('(pointer: coarse)').matches ? '' // touch: the keystone bar has the buttons
+    : '\nTab: next corner · arrows: nudge (Shift = more) · +/−: pattern size · R: reset · K/Esc/Enter: done');
+function keystoneKey(k: string, shift = false): boolean {
+  const step = shift ? 0.01 : 0.002;
   if (k === 'k' || k === 'Escape' || k === 'Enter') { keystone.toggle(false); show('keystone saved'); }
-  else if (k === 'Tab') { e.preventDefault(); keystone.selected = (keystone.selected + 1) % 4; keystone.render(); }
+  else if (k === 'Tab') { keystone.selected = (keystone.selected + 1) % 4; keystone.render(); }
   else if (k === 'ArrowLeft') keystone.nudge(-step, 0);
   else if (k === 'ArrowRight') keystone.nudge(step, 0);
   else if (k === 'ArrowUp') keystone.nudge(0, step);
@@ -231,14 +232,13 @@ function keystoneKeys(e: KeyboardEvent): boolean {
   else if (k === '-' || k === '_') settings.zoom = Math.min(3, settings.zoom * 1.05);
   else if (k === 'r') { settings.quad = DEFAULT_QUAD.map((p) => [...p]) as Quad; settings.zoom = 1; keystone.setQuad(settings.quad); }
   else return false;
-  e.preventDefault();
   if (keystone.active) show(`${KEYSTONE_HELP}\npattern size ×${(1 / settings.zoom).toFixed(2)}`);
   return true;
 }
-window.addEventListener('keydown', (e) => {
-  const k = e.key;
-  if (keystone.active) { if (keystoneKeys(e)) save(); return; }
-  if (k === 'k') { help.classList.remove('show'); keystone.toggle(true); show(KEYSTONE_HELP); return; }
+// Every control is a key; the touch bar sends the same keys. Returns true if handled.
+function doKey(k: string, shift = false): boolean {
+  if (keystone.active) { const done = keystoneKey(k, shift); if (done) save(); return done; }
+  if (k === 'k') { help.classList.remove('show'); keystone.toggle(true); show(KEYSTONE_HELP); return true; }
   if (k === ' ' || k === 'ArrowRight') goScene((next >= 0 ? next : cur) + 1);
   else if (k === 'ArrowLeft') goScene((next >= 0 ? next : cur) - 1);
   else if (/^[0-9]$/.test(k)) { const n = k === '0' ? 10 : +k; if (n <= SCENES.length) goScene(n - 1); }
@@ -250,7 +250,15 @@ window.addEventListener('keydown', (e) => {
   else if (k === '+' || k === '=') { settings.bright = Math.min(3, settings.bright + 0.1); show(`brightness ${settings.bright.toFixed(1)}`); }
   else if (k === '-' || k === '_') { settings.bright = Math.max(0.1, settings.bright - 0.1); show(`brightness ${settings.bright.toFixed(1)}`); }
   else if (k === 'b') { blackout = !blackout; show(blackout ? 'blackout' : 'lights up'); }
-  else if (k === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  else if (k === 'f') {
+    if (!document.fullscreenEnabled) show('fullscreen not available here — on iPhone: Share → Add to Home Screen');
+    else if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }
+  else if (k === 'q') {
+    settings.renderScale = settings.renderScale > 0.9 ? 0.75 : settings.renderScale > 0.6 ? 0.5 : 1;
+    show(`quality ${Math.round(settings.renderScale * 100)}%`);
+  }
   else if (k === 'x') { settings.flipX = !settings.flipX; show(`mirror X ${settings.flipX ? 'on' : 'off'}`); }
   else if (k === 'y') { settings.flipY = !settings.flipY; show(`mirror Y ${settings.flipY ? 'on' : 'off'}`); }
   else if (k === 'l') { settings.bloom = !settings.bloom; show(`bloom ${settings.bloom ? `on ${Math.round(settings.bloomLevel * 100)}%` : 'off'}`); }
@@ -265,9 +273,52 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'w') {
     const v = prompt('WLED IP / hostname for palette sync (empty = off)', settings.wled);
     if (v !== null) { settings.wled = v.trim(); settings.wled ? wled.connect(settings.wled) : wled.disconnect(); }
-  } else return;
+  } else return false;
   save();
+  return true;
+}
+window.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (doKey(e.key, e.shiftKey) && ['Tab', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
 });
+
+// ---------- touch controls (phones/tablets, or a mouse click) ----------
+const bar = document.getElementById('bar')!;
+const kbar = document.getElementById('kbar')!;
+let barTimer = 0;
+function showBar(on: boolean) {
+  document.body.classList.toggle('ui', on);
+  clearTimeout(barTimer);
+  if (on) barTimer = window.setTimeout(() => showBar(false), 6000);
+}
+canvas.addEventListener('click', () => showBar(!document.body.classList.contains('ui')));
+for (const b of document.querySelectorAll<HTMLButtonElement>('#bar button, #kbar button')) {
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    doKey(b.dataset.k!);
+    if (!keystone.active) showBar(true); // keep the bar up while using it
+    syncKeystoneBar();
+  });
+}
+function syncKeystoneBar() {
+  kbar.classList.toggle('show', keystone.active);
+  if (keystone.active) showBar(false);
+}
+window.addEventListener('keydown', syncKeystoneBar);
+
+// ---------- keep the screen awake (phones, and laptops driving a projector) ----------
+let wakeLock: { release(): Promise<void>; addEventListener(t: string, f: () => void): void } | null = null;
+async function keepAwake() {
+  const wl = (navigator as unknown as { wakeLock?: { request(t: 'screen'): Promise<typeof wakeLock> } }).wakeLock;
+  if (!wl || wakeLock || document.visibilityState !== 'visible') return;
+  try {
+    wakeLock = await wl.request('screen');
+    wakeLock?.addEventListener('release', () => { wakeLock = null; });
+  } catch { /* not allowed until a user gesture; retried on the next tap */ }
+}
+document.addEventListener('pointerdown', keepAwake);
+document.addEventListener('visibilitychange', keepAwake);
+keepAwake();
 
 // ---------- render loop ----------
 let time = Math.random() * 1000;
@@ -350,7 +401,7 @@ function frame(now: number) {
 
   requestAnimationFrame(frame);
 }
-show(`scene  ${cur + 1} · ${SCENES[cur].name}     (H for help)`);
+show(`scene  ${cur + 1} · ${SCENES[cur].name}     (${matchMedia('(pointer: coarse)').matches ? 'tap for controls' : 'H for help · click for controls'})`);
 requestAnimationFrame(frame);
 
 // expose for debugging in the console

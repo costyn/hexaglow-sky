@@ -12,6 +12,20 @@ Press **K** to correct for an angled projector, **W** to sync palettes with WLED
 
 A laptop or desktop from the last ~6–8 years is plenty. A Raspberry Pi 3 is not (no WebGL2).
 
+## On a phone or tablet (web app)
+
+Open **https://costyn.github.io/hexaglow-sky/** (e.g. on a phone with HDMI out to the projector).
+Tap the screen for the controls: scenes, palette, speed, brightness, bloom, mirroring, keystone
+(drag the corners with your finger), quality and blackout. The screen stays awake while it runs.
+
+- **iPhone:** Safari can't go fullscreen, so use Share → **Add to Home Screen** and open it from
+  there; it then runs fullscreen like an app. Android Chrome can use the fullscreen button.
+- If a scene stutters, tap **quality** to render at 75% or 50%.
+- WLED palette sync doesn't work from the web version: browsers block an https page from talking
+  to WLED's plain WebSocket. Use the downloaded file or `npm run dev` for that.
+
+The site is built and deployed by `.github/workflows/pages.yml` on every push to `main`.
+
 ## Run from source
 
 ```bash
@@ -39,6 +53,8 @@ disk (double-click), which is what the releases contain.
 | , / . | bloom −/+ 10% (0–200%) |
 | W | WLED IP for palette sync |
 | F | fullscreen · H help |
+| Q | render quality 100 / 75 / 50% |
+| tap / click | touch control bar |
 
 Settings persist in the browser. URL params: `?wled=192.168.1.50&scene=2&speed=0.8&scale=0.75`
 (`scale` lowers render resolution on weak machines).
