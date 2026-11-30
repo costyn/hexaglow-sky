@@ -15,8 +15,10 @@ A laptop or desktop from the last ~6–8 years is plenty. A Raspberry Pi 3 is no
 ## On a phone or tablet (web app)
 
 Open **https://costyn.github.io/hexaglow-sky/** (e.g. on a phone with HDMI out to the projector).
-Tap the screen for the controls: scenes, palette, speed, brightness, bloom, mirroring, keystone
-(drag the corners with your finger), quality and blackout. The screen stays awake while it runs.
+Tap the screen for the controls: scenes, palette, speed, brightness, bloom, mirroring, keystone,
+quality and blackout; hold a ± button to repeat. In keystone mode, drag anywhere on the screen to
+move the nearest corner (so corners at the very edge stay reachable) and pinch to change the
+pattern size. The screen stays awake while it runs.
 
 - **iPhone:** Safari can't go fullscreen, so use Share → **Add to Home Screen** and open it from
   there; it then runs fullscreen like an app. Android Chrome can use the fullscreen button.

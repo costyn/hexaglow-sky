@@ -13,7 +13,7 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon-180.png" />
     <style>
-      html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+      html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
       canvas { display: block; width: 100vw; height: 100vh; }
       body.idle { cursor: none; }
       #hud {
@@ -66,15 +66,15 @@ H / ?         this help
     <div id="bar" class="bar">
       <button data-k="ArrowLeft">◀ scene</button><button data-k="ArrowRight">scene ▶</button>
       <button data-k="p">palette</button><button data-k="a">auto</button>
-      <button data-k="ArrowDown">speed −</button><button data-k="ArrowUp">speed +</button>
-      <button data-k="-">bright −</button><button data-k="+">bright +</button>
-      <button data-k=",">bloom −</button><button data-k=".">bloom +</button>
+      <button data-repeat data-k="ArrowDown">speed −</button><button data-repeat data-k="ArrowUp">speed +</button>
+      <button data-repeat data-k="-">bright −</button><button data-repeat data-k="+">bright +</button>
+      <button data-repeat data-k=",">bloom −</button><button data-repeat data-k=".">bloom +</button>
       <button data-k="x">mirror X</button><button data-k="y">mirror Y</button>
       <button data-k="k">keystone</button><button data-k="q">quality</button>
       <button data-k="b">blackout</button><button data-k="f">fullscreen</button>
     </div>
     <div id="kbar" class="bar">
-      <button data-k="-">size −</button><button data-k="+">size +</button>
+      <button data-repeat data-k="-">size −</button><button data-repeat data-k="+">size +</button>
       <button data-k="r">reset</button><button data-k="k">done</button>
     </div>
     <script type="module" src="/src/main.ts"></script>

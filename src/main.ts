@@ -216,9 +216,14 @@ window.addEventListener('mousemove', () => {
 
 // ---------- controls ----------
 let blackout = false, master = 1;
-const keystone = new KeystoneEditor(settings.quad, save);
+const keystone = new KeystoneEditor(settings.quad, () => { save(); showZoom(); }, {
+  get: () => settings.zoom,
+  set: (v) => { settings.zoom = v; },
+});
+const showZoom = () => { if (keystone.active) show(`${KEYSTONE_HELP}\npattern size ×${(1 / settings.zoom).toFixed(2)}`); };
 const KEYSTONE_HELP = 'KEYSTONE  drag the 4 corners until squares look square & the circle round on the ceiling'
-  + (matchMedia('(pointer: coarse)').matches ? '' // touch: the keystone bar has the buttons
+  + (matchMedia('(pointer: coarse)').matches
+    ? '\ndrag anywhere: moves the nearest corner · pinch: pattern size'
     : '\nTab: next corner · arrows: nudge (Shift = more) · +/−: pattern size · R: reset · K/Esc/Enter: done');
 function keystoneKey(k: string, shift = false): boolean {
   const step = shift ? 0.01 : 0.002;
@@ -292,13 +297,27 @@ function showBar(on: boolean) {
   if (on) barTimer = window.setTimeout(() => showBar(false), 6000);
 }
 canvas.addEventListener('click', () => showBar(!document.body.classList.contains('ui')));
+function pressButton(b: HTMLButtonElement) {
+  doKey(b.dataset.k!);
+  if (!keystone.active) showBar(true); // keep the bar up while using it
+  syncKeystoneBar();
+}
 for (const b of document.querySelectorAll<HTMLButtonElement>('#bar button, #kbar button')) {
-  b.addEventListener('click', (e) => {
-    e.stopPropagation();
-    doKey(b.dataset.k!);
-    if (!keystone.active) showBar(true); // keep the bar up while using it
-    syncKeystoneBar();
-  });
+  if (b.hasAttribute('data-repeat')) {
+    // ± buttons repeat while held
+    let t = 0;
+    const stop = () => { clearTimeout(t); clearInterval(t); t = 0; };
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      stop();
+      pressButton(b);
+      t = window.setTimeout(() => { t = window.setInterval(() => pressButton(b), 80); }, 400);
+    });
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
+    b.addEventListener('click', (e) => e.stopPropagation());
+  } else {
+    b.addEventListener('click', (e) => { e.stopPropagation(); pressButton(b); });
+  }
 }
 function syncKeystoneBar() {
   kbar.classList.toggle('show', keystone.active);
