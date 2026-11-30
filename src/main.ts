@@ -125,8 +125,10 @@ resize();
 const hud = document.getElementById('hud')!;
 const help = document.getElementById('help')!;
 let hudTimer = 0;
+const barMsg = document.getElementById('barmsg')!;
 function show(msg: string) {
   hud.textContent = msg;
+  barMsg.textContent = msg; // the touch bar's status line
   hud.classList.add('show');
   clearTimeout(hudTimer);
   hudTimer = window.setTimeout(() => { if (!keystone.active) hud.classList.remove('show'); }, 3500);

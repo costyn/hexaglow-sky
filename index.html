@@ -21,7 +21,12 @@
         color: #9ab; opacity: 0; transition: opacity .6s; pointer-events: none; white-space: pre-wrap;
         max-width: calc(100vw - 32px); text-shadow: 0 0 4px #000; z-index: 5;
       }
-      body.ui #hud { bottom: auto; top: max(14px, env(safe-area-inset-top)); }
+      /* while the control bar is up, messages show in the bar's bottom line instead */
+      body.ui #hud { opacity: 0; }
+      .bar .msg {
+        flex: 1 0 100%; min-height: 1.4em; padding: 2px 4px 0; text-align: center; white-space: pre-wrap;
+        font: 12px/1.4 ui-monospace, Menlo, monospace; color: #9ab;
+      }
       /* touch controls: tap the screen to show them */
       .bar {
         position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -72,6 +77,7 @@ H / ?         this help
       <button data-k="x">mirror X</button><button data-k="y">mirror Y</button>
       <button data-k="k">keystone</button><button data-k="q">quality</button>
       <button data-k="b">blackout</button><button data-k="f">fullscreen</button>
+      <div class="msg" id="barmsg"></div>
     </div>
     <div id="kbar" class="bar">
       <button data-repeat data-k="-">size −</button><button data-repeat data-k="+">size +</button>
